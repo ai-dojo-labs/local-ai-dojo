@@ -1,0 +1,16 @@
+{
+  "name": "local-ai-dojo",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "license": "MIT",
+  "description": "Self-hosted local LLM training hub, fair-queue GPU scheduler, benchmark/eval dashboard, and hardware thermal monitor.",
+  "scripts": {
+    "start": "node --no-warnings=ExperimentalWarning src/server.mjs",
+    "cli": "node --no-warnings=ExperimentalWarning src/cli.mjs",
+    "test": "node --no-warnings=ExperimentalWarning --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

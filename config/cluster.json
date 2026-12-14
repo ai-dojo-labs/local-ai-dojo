@@ -1,0 +1,19 @@
+{
+  "_comment": "Optional multi-machine cluster inventory. 'probe': local | ssh | none. 'kind': compute | client.",
+  "nodes": [
+    {
+      "match": "workstation",
+      "label": "Local Workstation",
+      "kind": "compute",
+      "role": "Primary GPU workstation (training + local Ollama serving)",
+      "probe": "local"
+    },
+    {
+      "match": "storage-node",
+      "label": "Optional Storage / Worker Node",
+      "kind": "compute",
+      "role": "Example remote node (set probe: 'ssh' and ssh: { user, host } to monitor)",
+      "probe": "none"
+    }
+  ]
+}

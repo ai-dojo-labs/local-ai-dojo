@@ -1,0 +1,68 @@
+{
+  "projects": [
+    {
+      "id": "chat-assistant",
+      "name": "Local Chat Assistant",
+      "runtime": "windows",
+      "description": "Personal tool-calling assistant trained with QLoRA SFT + DPO from Qwen3-8B, quantized to Q4_K_M GGUF, and evaluated on tool accuracy + long-term memory.",
+      "enabled": true,
+      "championModel": "qwen3:8b",
+      "schedule": {
+        "mode": "weekly",
+        "dayOfWeek": 4,
+        "hour": 3,
+        "minute": 0
+      },
+      "budgets": {
+        "maxRuntimeMinutes": 240,
+        "maxSftSamples": 1000,
+        "maxDpoPairs": 250,
+        "maxEpochs": 2,
+        "keepLastVersions": 2
+      },
+      "minVramMb": 9500,
+      "minRamGb": 10,
+      "minDiskGb": 20,
+      "requiresOllama": true,
+      "baseModel": "Qwen/Qwen3-8B",
+      "paths": {
+        "root": "./examples/chat-assistant",
+        "script": "./examples/chat-assistant/train.mjs",
+        "historyFile": "./runs/chat-assistant/train-history.json",
+        "outputsDir": "./runs/chat-assistant"
+      }
+    },
+    {
+      "id": "domain-writer",
+      "name": "Domain Content Writer",
+      "runtime": "windows",
+      "description": "Domain-specific long-form writer trained with QLoRA SFT + DPO and automatically evaluated for JSON structure, depth, and zero-slop guardrails.",
+      "enabled": true,
+      "championModel": "qwen3:8b",
+      "schedule": {
+        "mode": "weekly",
+        "dayOfWeek": 0,
+        "hour": 3,
+        "minute": 0
+      },
+      "budgets": {
+        "maxRuntimeMinutes": 240,
+        "maxSftSamples": 500,
+        "maxDpoPairs": 250,
+        "maxEpochs": 3,
+        "keepLastVersions": 2
+      },
+      "minVramMb": 9500,
+      "minRamGb": 10,
+      "minDiskGb": 20,
+      "requiresOllama": true,
+      "baseModel": "Qwen/Qwen3-8B",
+      "paths": {
+        "root": "./examples/domain-writer",
+        "script": "./examples/domain-writer/train.mjs",
+        "historyFile": "./runs/domain-writer/train-history.json",
+        "outputsDir": "./runs/domain-writer"
+      }
+    }
+  ]
+}

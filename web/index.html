@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101227" />
+  <title>Local AI Dojo — GPU Training Hub</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AI Dojo" />
+</head>
+<body>
+  <!-- Ambient floating sakura / starlight background (pure CSS, lightweight) -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="petal p1">✦</span>
+    <span class="petal p2">🌸</span>
+    <span class="petal p3">✦</span>
+    <span class="petal p4">★</span>
+    <span class="petal p5">🌸</span>
+    <span class="petal p6">✦</span>
+    <span class="petal p7">★</span>
+    <span class="petal p8">✦</span>
+  </div>
+
+  <div class="shell">
+    <!-- HERO DOJO HEADER -->
+    <header class="dojo-hero" id="dojoHero">
+      <div class="hero-left">
+        <button type="button" class="mascot-stage mood-idle" id="mascotStage" title="Tap Volt-chan!">
+          <span class="aura-ring"></span>
+          <span class="aura-ring aura-ring-2"></span>
+          <img src="/assets/dojo-mascot.jpg" alt="Volt-chan GPU Guardian" class="mascot-img" />
+          <span class="mascot-zzz" aria-hidden="true"><span>z</span><span>Z</span><span>z</span></span>
+          <span class="mascot-sparks" aria-hidden="true"><span>⚡</span><span>✦</span><span>⚡</span></span>
+        </button>
+        <div class="hero-copy">
+          <div class="hero-title-row">
+            <h1>Local AI Dojo</h1>
+            <span id="daemonPill" class="pill pill-neutral">Connecting…</span>
+          </div>
+          <div class="hero-bubble" id="mascotSpeech">Waking up Volt-chan and checking the dojo…</div>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <button id="btnPauseResume" class="btn btn-soft">Pause</button>
+        <button id="btnRefresh" class="btn btn-glow">Refresh</button>
+      </div>
+    </header>
+
+    <!-- SLIM ONE-GLANCE STATUS PILLS -->
+    <section class="status-strip" aria-label="System vitals">
+      <div class="vital-pill" id="vitalGpu0" title="Training GPU">
+        <span class="vital-dot dot-ok" id="dotGpu0"></span>
+        <span class="vital-label">Train GPU</span>
+        <strong id="gpu0Val">—</strong>
+      </div>
+      <div class="vital-pill" id="vitalGpu1" title="Inference / Ollama GPU">
+        <span class="vital-dot dot-ok" id="dotGpu1"></span>
+        <span class="vital-label">Ollama</span>
+        <strong id="gpu1Val">—</strong>
+      </div>
+      <div class="vital-pill" id="vitalDisk" title="Workspace & System Free Space">
+        <span class="vital-dot dot-cyan" id="dotDisk"></span>
+        <span class="vital-label">Disk</span>
+        <strong id="diskVal">—</strong>
+      </div>
+      <button type="button" class="vital-pill vital-btn" id="slackSummaryCard" title="Slack Alerts">
+        <span class="vital-dot dot-ok" id="dotSlack"></span>
+        <span class="vital-label">Slack</span>
+        <strong id="slackVal">#ai-training</strong>
+      </button>
+      <button type="button" class="vital-pill vital-btn" id="vitalCluster" data-goto="cluster" title="Machines on the tailnet">
+        <span class="vital-dot dot-ok" id="dotCluster"></span>
+        <span class="vital-label">Cluster</span>
+        <strong id="clusterVal">—</strong>
+      </button>
+      <button type="button" class="vital-pill vital-btn" id="vitalNext" data-goto="calendar" title="Next activity">
+        <span class="vital-dot dot-cyan" id="dotNext"></span>
+        <span class="vital-label">Next</span>
+        <strong id="nextVal">—</strong>
+      </button>
+      <button type="button" class="vital-pill vital-btn" id="vitalBot" data-goto="health" title="Live assistant bot status">
+        <span class="vital-dot dot-cyan" id="dotBot"></span>
+        <span class="vital-label">Bot</span>
+        <strong id="botVal">—</strong>
+      </button>
+      <button type="button" class="vital-pill vital-btn" id="vitalHealth" data-goto="health" title="System health">
+        <span class="vital-dot dot-cyan" id="dotHealth"></span>
+        <span class="vital-label">Health</span>
+        <strong id="healthVal">—</strong>
+      </button>
+    </section>
+
+    <!-- RUNNING NOW: pinned above every tab while anything is running -->
+    <section id="runningNow" class="running-now hidden" aria-live="polite" aria-label="Running now">
+      <div class="running-now-head"><span class="pulse-dot" aria-hidden="true"></span>Running now</div>
+      <div id="runningNowList" class="upnext-list"></div>
+    </section>
+
+    <!-- TAB NAVIGATION -->
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="dojo">✨ Dojo</button>
+      <button class="tab" data-tab="calendar">📅 Calendar</button>
+      <button class="tab" data-tab="cluster">🖥️ Cluster</button>
+      <button class="tab" data-tab="health">🩺 Health</button>
+      <button class="tab" data-tab="progress">🏆 Scores &amp; Runs</button>
+      <button class="tab" data-tab="research">🧠 Research</button>
+      <button class="tab" data-tab="settings">⚙️ Settings</button>
+    </nav>
+
+    <main>
+      <!-- TAB 1: DOJO (SIMPLE HOME VIEW) -->
+      <section class="tab-panel active" id="tab-dojo">
+        <div id="noticesStrip" class="notices"></div>
+
+        <!-- ACTIVE TRAINING ARENA (shown only while a character is training) -->
+        <div id="activeJobSection" class="panel arena-panel hidden">
+          <div class="arena-speedlines" aria-hidden="true"></div>
+          <div class="arena-head">
+            <div class="arena-fighter">
+              <div class="arena-avatar-wrap">
+                <span class="aura-ring"></span>
+                <img id="activeFighterImg" src="/assets/dojo-mascot.jpg" alt="Active character" class="arena-avatar" />
+              </div>
+              <div>
+                <div class="arena-eyebrow">⚡ NOW TRAINING ON GPU</div>
+                <h2 id="activeJobTitle">Training in progress…</h2>
+                <p class="muted" id="activeJobMeta">—</p>
+              </div>
+            </div>
+            <button id="btnCancelActive" class="btn btn-danger">Stop Run</button>
+          </div>
+
+          <div class="job-progress">
+            <div class="progress-head">
+              <span id="activeJobProgressLabel">Preparing…</span>
+              <strong id="activeJobProgressPct">0%</strong>
+            </div>
+            <div class="bar bar-anime"><div class="bar-fill bar-rainbow" id="activeJobProgressBar" style="width:0%"></div></div>
+          </div>
+
+          <div class="stepper" id="stageStepper"></div>
+
+          <details class="logs-drawer">
+            <summary>Show Live Logs</summary>
+            <pre class="log-box" id="liveLogBox"></pre>
+          </details>
+        </div>
+
+        <!-- COMING UP (compact; full view in the Calendar tab) -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Coming up</h2>
+              <p class="muted">What runs next, with estimated times.</p>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" data-goto="calendar">📅 Calendar</button>
+          </div>
+          <div id="dojoUpNextList" class="upnext-list"></div>
+        </div>
+
+        <!-- SIMPLE UPCOMING QUEUE -->
+        <div class="panel queue-panel" id="queuePanel">
+          <div class="panel-head">
+            <div>
+              <h2>Waiting Line</h2>
+              <p class="muted">What's on each GPU now, and what runs next in order.</p>
+            </div>
+            <span class="badge badge-info" id="queueCount">0</span>
+          </div>
+          <div id="queueList" class="table-wrap"></div>
+        </div>
+
+        <!-- THE 3 ANIMATED CHARACTER CARDS -->
+        <div class="section-head">
+          <h2>Your AI Squad</h2>
+          <span class="muted">Tap any character to say hi • 1 trains at a time on your training GPU</span>
+        </div>
+        <div id="projectsGrid" class="squad-grid"></div>
+      </section>
+
+      <!-- CALENDAR: what ran, what is running, what comes next -->
+      <section class="tab-panel" id="tab-calendar">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Up next</h2>
+              <p class="muted">Running now and the next activities. Times for anything not finished are estimates.</p>
+            </div>
+          </div>
+          <div id="upNextList" class="upnext-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head cal-head">
+            <div>
+              <h2 id="calMonthLabel">Calendar</h2>
+              <p class="muted">Tap a day to see its timeline.</p>
+            </div>
+            <div class="btn-row cal-nav">
+              <button class="btn btn-soft btn-sm" id="calPrev" aria-label="Previous week">‹</button>
+              <button class="btn btn-soft btn-sm" id="calToday">Today</button>
+              <button class="btn btn-soft btn-sm" id="calNext" aria-label="Next week">›</button>
+            </div>
+          </div>
+          <div id="calWeek" class="cal-week"></div>
+          <div id="calLegend" class="cal-legend"></div>
+          <div id="calDay" class="cal-day"></div>
+          <details class="cal-table">
+            <summary>Show this day as a list</summary>
+            <div id="calDayTable" class="table-wrap"></div>
+          </details>
+        </div>
+      </section>
+
+      <!-- CLUSTER: tailnet machines and combined resources -->
+      <section class="tab-panel" id="tab-cluster">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Cluster</h2>
+              <p class="muted">Machines on your Tailscale network. Totals count machines that are online and reporting.</p>
+            </div>
+            <span class="muted" id="clusterUpdated"></span>
+          </div>
+          <div class="cluster-hero">
+            <div class="hero-fig" id="clusterHero">—</div>
+            <div class="muted" id="clusterHeroSub"></div>
+          </div>
+          <div id="clusterTotals" class="stat-tiles"></div>
+          <div id="clusterMeters" class="meter-list"></div>
+        </div>
+        <div class="section-head">
+          <h2>Machines</h2>
+          <span class="muted">Refreshed every minute</span>
+        </div>
+        <div id="clusterNodes" class="node-grid"></div>
+        <div class="panel">
+          <div class="panel-head"><div><h2>Client devices</h2><p class="muted">Phones and other devices that use the cluster but don't add compute.</p></div></div>
+          <div id="clusterClients" class="client-chips"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SCORES & RUNS (COMBINED SIMPLE PROGRESS VIEW) -->
+      <section class="tab-panel" id="tab-health">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>🩺 System Health</h2>
+              <p class="muted">Crashes, GPU driver resets, disk load and temperatures on the desktop.</p>
+            </div>
+            <span class="muted" id="healthUpdated"></span>
+          </div>
+          <div id="healthWarn"></div>
+          <div class="stat-tiles" id="healthTiles"></div>
+          <div class="health-charts">
+            <div class="bm-card">
+              <h3>Training GPU temperature · last 24 h</h3>
+              <div id="tempChart" class="chart-box chart-sm"></div>
+            </div>
+            <div class="bm-card">
+              <h3>System disk busy · last hour</h3>
+              <div id="diskChart" class="chart-box chart-sm"></div>
+            </div>
+          </div>
+          <div id="crashList" class="subblock"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>🤖 Live Bot Status</h2>
+              <p class="muted">The Slack assistant: is it up, which model answers, and when it last talked.</p>
+            </div>
+            <span id="botBadge" class="badge badge-muted">—</span>
+          </div>
+          <div class="stat-tiles" id="botTiles"></div>
+          <p class="muted" id="botNote"></p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>🧹 Storage Cleanup &amp; Backups</h2>
+              <p class="muted">Big leftovers that are safe to delete. Nothing is deleted until you confirm.</p>
+            </div>
+            <button id="btnCleanupScan" class="btn btn-soft btn-sm">Scan</button>
+          </div>
+          <div id="backupStatus" class="backup-line"></div>
+          <div id="cleanupList" class="table-wrap"><p class="muted">Tap Scan to look for space hogs (takes a few seconds).</p></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-progress">
+        <div class="panel" id="scorecardPanel">
+          <div class="panel-head">
+            <div>
+              <h2>🧠 Assistant Scorecard</h2>
+              <p class="muted">Each version scored on three things: remembering, getting tasks right, and reply speed.</p>
+            </div>
+            <span class="muted" id="scorecardUpdated"></span>
+          </div>
+          <div id="scorecardTable" class="table-wrap"><p class="muted">Loading…</p></div>
+          <p class="muted scorecard-foot" id="scorecardFoot"></p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Score Progress &amp; Benchmark Rules</h2>
+              <p class="muted">Every AI has its own mission, baseline model, scoring rubric, and promotion gate.</p>
+            </div>
+            <div class="filters">
+              <select id="bmProjectSelect"></select>
+              <button id="btnRunEvalNow" class="btn btn-glow btn-sm">⚡ Quick Eval</button>
+              <button id="btnSyncHistory" class="btn btn-soft btn-sm">Sync</button>
+            </div>
+          </div>
+
+          <div class="bm-layout">
+            <div class="bm-card">
+              <h3>Score Trend</h3>
+              <div id="bmChart" class="chart-box"></div>
+            </div>
+            <div class="bm-card">
+              <h3>Evaluated Models</h3>
+              <div id="bmLeaderboard" class="table-wrap"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Recent Runs</h2>
+              <p class="muted">Tap any run to inspect its results and logs.</p>
+            </div>
+            <div class="filters">
+              <select id="runFilterProject">
+                <option value="">All Models</option>
+              </select>
+              <select id="runFilterStatus">
+                <option value="">All Results</option>
+                <option value="succeeded">Done</option>
+                <option value="running">Training</option>
+                <option value="queued">Waiting</option>
+                <option value="skipped">Skipped</option>
+                <option value="failed">Failed</option>
+                <option value="cancelled">Stopped</option>
+              </select>
+            </div>
+          </div>
+          <div id="runsTableWrap" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DAILY RESEARCH -->
+      <section class="tab-panel" id="tab-research">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Daily Brain Boost</h2>
+              <p class="muted">Every day at 10:00 AM, each character learns from fresh non-repeating web research and passes strict quality checks.</p>
+            </div>
+          </div>
+          <div id="researchProjectsGrid" class="squad-grid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Recent Curated Batches</h2>
+              <p class="muted">Auto-included in weekly training. Tap <strong>Quarantine</strong> anytime to roll back a batch.</p>
+            </div>
+          </div>
+          <div id="researchBatchesWrap" class="table-wrap"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Discovered Studies (Pending Review)</h2>
+              <p class="muted">Live-verified PubMed &amp; Cochrane reviews queued before adding to <code>evidence-library.md</code>.</p>
+            </div>
+          </div>
+          <div id="evidenceCandidatesWrap" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SETTINGS (SLACK, STORAGE & SYSTEM CHECKS) -->
+      <section class="tab-panel" id="tab-settings">
+        <div class="split-2">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Slack Alerts</h2>
+                <p class="muted">Get notified in <code>#ai-training</code> on wins, daily research, and failures.</p>
+              </div>
+              <span id="slackBadge" class="badge badge-warn">SETUP</span>
+            </div>
+            <form id="slackForm" class="form-stack">
+              <label>
+                Slack Bot Token (<code>xoxb-...</code>)
+                <input type="password" id="slackBotToken" placeholder="Leave blank to keep existing" autocomplete="off" />
+                <span class="hint" id="slackTokenHint"></span>
+              </label>
+              <label>
+                Fallback Webhook URL (optional)
+                <input type="password" id="slackWebhookUrl" placeholder="https://hooks.slack.com/services/..." autocomplete="off" />
+              </label>
+              <div class="form-row">
+                <label>
+                  Channel Name
+                  <input type="text" id="slackChannel" value="ai-training" />
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="slackNotifySkipped" />
+                  Notify when skipped (no new data)
+                </label>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-soft">Save</button>
+                <button type="button" id="btnSlackSetup" class="btn btn-glow">Verify #ai-training</button>
+                <button type="button" id="btnSlackTest" class="btn btn-soft">Send Test</button>
+              </div>
+            </form>
+            <div id="slackActionResult" class="callout hidden"></div>
+
+            <h3 style="margin-top: 20px;">Recent Slack Messages</h3>
+            <div id="notificationsTableWrap" class="table-wrap"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Hardware &amp; Storage</h2>
+                <p class="muted">Shared cache on <code>E:\AI-training center\cache</code> keeps <code>C:\</code> clean.</p>
+              </div>
+              <button id="btnPreflight" class="btn btn-soft btn-sm">Run Health Check</button>
+            </div>
+            <div id="hardwareDetailsBox" class="storage-grid" style="margin-bottom: 14px;"></div>
+            <h3>Storage Breakdown</h3>
+            <div id="storageSummaryBox" class="storage-grid"></div>
+            <div class="btn-row" style="margin-top: 14px;">
+              <button id="btnPruneDry" class="btn btn-soft">Preview Cleanup</button>
+              <button id="btnPruneExec" class="btn btn-danger">Clean Old Checkpoints</button>
+            </div>
+            <pre id="pruneOutput" class="log-box small hidden"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: EDIT SCHEDULE & BUDGETS -->
+  <div id="projectModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalProjTitle">Schedule &amp; Limits</h3>
+        <button class="btn-icon" id="closeProjectModal">✕</button>
+      </div>
+      <form id="projectForm" class="form-stack">
+        <input type="hidden" id="editProjId" />
+        <label class="checkbox-label">
+          <input type="checkbox" id="editProjEnabled" />
+          Enabled in scheduler
+        </label>
+        <div class="form-row">
+          <label>
+            Schedule
+            <select id="editSchedMode">
+              <option value="weekly">Weekly</option>
+              <option value="daily">Daily</option>
+              <option value="manual">Manual Only</option>
+            </select>
+          </label>
+          <label>
+            Day of Week
+            <select id="editSchedDay">
+              <option value="0">Sunday</option>
+              <option value="1">Monday</option>
+              <option value="2">Tuesday</option>
+              <option value="3">Wednesday</option>
+              <option value="4">Thursday</option>
+              <option value="5">Friday</option>
+              <option value="6">Saturday</option>
+            </select>
+          </label>
+          <label>
+            Hour (0-23)
+            <input type="number" id="editSchedHour" min="0" max="23" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            Max Runtime (min)
+            <input type="number" id="editMaxRuntime" min="5" max="1440" />
+          </label>
+          <label>
+            Max SFT Samples (0=all)
+            <input type="number" id="editMaxSft" min="0" max="100000" />
+          </label>
+          <label>
+            Max DPO Pairs (0=all)
+            <input type="number" id="editMaxDpo" min="0" max="100000" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            Max Epochs
+            <input type="number" id="editMaxEpochs" min="1" max="20" />
+          </label>
+          <label>
+            Keep Last Versions
+            <input type="number" id="editKeepVersions" min="1" max="10" />
+          </label>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-glow">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RUN INSPECTOR -->
+  <div id="runModal" class="modal hidden">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h3 id="runModalTitle">Run Details</h3>
+        <button class="btn-icon" id="closeRunModal">✕</button>
+      </div>
+      <div id="runModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: HEALTH CHECK (PREFLIGHT) -->
+  <div id="preflightModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Dojo Health Check</h3>
+        <button class="btn-icon" id="closePreflightModal">✕</button>
+      </div>
+      <div id="preflightBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast feedback for taps & actions -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <div id="logModal" class="modal hidden">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h3 id="logModalTitle">Live log</h3>
+        <div class="log-head-actions">
+          <span class="badge badge-muted" id="logModalState">—</span>
+          <button class="btn btn-danger btn-sm" id="logModalStop">⏹ Stop</button>
+          <button class="btn btn-soft btn-sm" data-close-log>Close</button>
+        </div>
+      </div>
+      <pre id="logModalBody" class="log-box log-live">Loading…</pre>
+      <p class="muted" id="logModalHint">Refreshes every 5 seconds.</p>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
